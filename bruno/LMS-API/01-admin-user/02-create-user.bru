@@ -1,0 +1,38 @@
+meta {
+  name: 02 POST admin/users
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/admin/users
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+}
+
+body:json {
+  {
+      "nama_lengkap": "QA User Bruno",
+      "email": "qa-{{$timestamp}}@example.com",
+      "password": "Password123",
+      "password_confirmation": "Password123",
+      "role": "murid",
+      "nomor_induk": "QA-001"
+  }
+}
+
+script:post-response {
+  bru.setVar("id_user", res.body.data.id);
+}
+
+tests {
+  test("Status 201", function() {
+    expect(res.status).to.equal(201);
+  });
+}

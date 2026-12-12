@@ -1,0 +1,30 @@
+meta {
+  name: 02 PUT auth/profile
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{base_url}}/auth/profile
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:json {
+  {
+      "nama_lengkap": "Pengajar Test Updated",
+      "bidang_keahlian": "Rekayasa Perangkat Lunak"
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

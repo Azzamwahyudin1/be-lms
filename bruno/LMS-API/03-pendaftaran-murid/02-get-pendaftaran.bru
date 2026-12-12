@@ -1,0 +1,22 @@
+meta {
+  name: 02 GET pendaftaran-kelas
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url}}/pendaftaran-kelas
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

@@ -1,0 +1,22 @@
+meta {
+  name: 04 DELETE kelas
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{base_url}}/kelas/{{id_kelas}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

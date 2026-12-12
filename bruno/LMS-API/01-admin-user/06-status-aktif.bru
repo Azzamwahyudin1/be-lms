@@ -1,0 +1,29 @@
+meta {
+  name: 06 PATCH status aktif
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{base_url}}/admin/users/{{id_user}}/status
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+}
+
+body:json {
+  {
+      "status_akun": "aktif"
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

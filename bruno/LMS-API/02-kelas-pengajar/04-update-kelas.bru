@@ -1,0 +1,30 @@
+meta {
+  name: 04 PUT kelas/{kelas}
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{base_url}}/kelas/{{id_kelas}}
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:json {
+  {
+      "nama_kelas": "Kelas Tes Bruno Updated",
+      "deskripsi": "Deskripsi baru"
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

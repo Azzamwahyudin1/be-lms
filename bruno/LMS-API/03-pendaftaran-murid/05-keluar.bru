@@ -1,0 +1,22 @@
+meta {
+  name: 05 DELETE keluar kelas
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{base_url}}/pendaftaran-kelas/{{id_kelas}}/keluar
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

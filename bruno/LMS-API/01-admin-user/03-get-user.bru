@@ -1,0 +1,22 @@
+meta {
+  name: 03 GET admin/users/{user}
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url}}/admin/users/{{id_user}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{admin_token}}
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

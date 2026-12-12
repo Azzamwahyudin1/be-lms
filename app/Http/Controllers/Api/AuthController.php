@@ -12,8 +12,10 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class AuthController extends Controller
 {
@@ -97,6 +99,58 @@ class AuthController extends Controller
                 'token_type' => 'Bearer',
                 'expires_in_minutes' => config('sanctum.expiration', 30),
             ],
+        ], 200);
+    }
+
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email'],
+        ]);
+
+        // Status result tidak dibedakan agar keberadaan email tidak bocor.
+        Password::sendResetLink(['email' => Str::lower($validated['email'])]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Jika email terdaftar, tautan reset password telah dikirim.',
+            'data' => null,
+        ], 200);
+    }
+
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string', 'confirmed', PasswordRule::defaults()],
+        ]);
+
+        $status = Password::reset(
+            [
+                'email' => Str::lower($validated['email']),
+                'password' => $validated['password'],
+                'password_confirmation' => $request->input('password_confirmation'),
+                'token' => $validated['token'],
+            ],
+            function (User $user, string $password) {
+                $user->forceFill(['password_hash' => $password])->save();
+                $user->tokens()->delete();
+            }
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            return response()->json([
+                'success' => false,
+                'message' => __($status),
+                'data' => null,
+            ], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Password berhasil direset. Silakan login dengan password baru.',
+            'data' => null,
         ], 200);
     }
 

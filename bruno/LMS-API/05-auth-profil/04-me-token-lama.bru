@@ -1,0 +1,22 @@
+meta {
+  name: 04 GET auth/me token lama (401)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base_url}}/auth/me
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+tests {
+  test("Status 401", function() {
+    expect(res.status).to.equal(401);
+  });
+}

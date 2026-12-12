@@ -1,0 +1,22 @@
+meta {
+  name: 05 GET kelas/{kelas}/members
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{base_url}}/kelas/{{id_kelas}}/members
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

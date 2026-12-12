@@ -1,0 +1,34 @@
+meta {
+  name: 03 Login Murid
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+body:json {
+  {
+      "email": "{{murid_email}}",
+      "password": "{{murid_password}}"
+  }
+}
+
+script:post-response {
+  bru.setVar("murid_token", res.body.data.access_token);
+  bru.setVar("id_murid", res.body.data.user.id);
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

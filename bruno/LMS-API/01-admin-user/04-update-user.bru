@@ -1,0 +1,30 @@
+meta {
+  name: 04 PUT admin/users/{user}
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{base_url}}/admin/users/{{id_user}}
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+}
+
+body:json {
+  {
+      "nama_lengkap": "QA User Bruno Updated",
+      "nomor_induk": "QA-002"
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

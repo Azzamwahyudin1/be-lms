@@ -1,0 +1,29 @@
+meta {
+  name: 04 PATCH status belajar
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{base_url}}/pendaftaran-kelas/{{id_kelas}}/status-belajar
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+body:json {
+  {
+      "status_belajar": "berlangsung"
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

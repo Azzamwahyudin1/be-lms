@@ -1,0 +1,34 @@
+meta {
+  name: 02 Login Pengajar
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+body:json {
+  {
+      "email": "{{pengajar_email}}",
+      "password": "{{pengajar_password}}"
+  }
+}
+
+script:post-response {
+  bru.setVar("pengajar_token", res.body.data.access_token);
+  bru.setVar("id_pengajar", res.body.data.user.id);
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

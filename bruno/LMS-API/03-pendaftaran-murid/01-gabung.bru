@@ -1,0 +1,29 @@
+meta {
+  name: 01 POST pendaftaran-kelas/gabung
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/pendaftaran-kelas/gabung
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+body:json {
+  {
+      "kode_kelas": "{{kode_kelas}}"
+  }
+}
+
+tests {
+  test("Status 201", function() {
+    expect(res.status).to.equal(201);
+  });
+}

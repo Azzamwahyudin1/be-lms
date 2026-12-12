@@ -1,0 +1,22 @@
+meta {
+  name: 08 GET user terhapus (404)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{base_url}}/admin/users/{{id_user}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{admin_token}}
+}
+
+tests {
+  test("Status 404", function() {
+    expect(res.status).to.equal(404);
+  });
+}

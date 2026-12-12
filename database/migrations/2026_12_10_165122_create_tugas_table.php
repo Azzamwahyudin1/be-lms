@@ -6,20 +6,24 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('tugas', function (Blueprint $table) {
-            $table->id();
+            $table->id('id_tugas');
+            $table->foreignId('id_kelas')
+                ->constrained('kelas', 'id_kelas')
+                ->noActionOnDelete();
+            $table->string('judul_tugas', 200);
+            $table->text('instruksi');
+            $table->timestamp('tenggat_waktu')->index();
+            $table->decimal('nilai_maksimal', 6, 2)->default(100.00);
+            $table->softDeletes();
             $table->timestamps();
+
+            $table->index('id_kelas');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('tugas');

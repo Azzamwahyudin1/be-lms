@@ -1,0 +1,26 @@
+meta {
+  name: 06 PATCH regenerate kode
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{base_url}}/kelas/{{id_kelas}}/regenerate-kode
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+script:post-response {
+  bru.setVar("kode_kelas", res.body.data.kode_kelas);
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

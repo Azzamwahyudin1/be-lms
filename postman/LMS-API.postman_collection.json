@@ -1,0 +1,857 @@
+{
+  "info": {
+    "name": "LMS Backend API - Test Manual",
+    "description": "Koleksi tes API LMS. Isi dulu variable admin_email/admin_password, pengajar_email/pengajar_password, murid_email/murid_password di tab Variables. Jalankan folder 00 -> 06 secara berurutan (atau pakai Collection Runner). Token dan ID penting tersimpan otomatis lewat Test script.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api/v1" },
+    { "key": "admin_email", "value": "lolease941@gmail.com" },
+    { "key": "admin_password", "value": "lmstugas21@" },
+    { "key": "pengajar_email", "value": "" },
+    { "key": "pengajar_password", "value": "" },
+    { "key": "murid_email", "value": "" },
+    { "key": "murid_password", "value": "" },
+    { "key": "admin_token", "value": "" },
+    { "key": "admin_id", "value": "" },
+    { "key": "pengajar_token", "value": "" },
+    { "key": "murid_token", "value": "" },
+    { "key": "id_pengajar", "value": "" },
+    { "key": "id_murid", "value": "" },
+    { "key": "id_user", "value": "" },
+    { "key": "id_kelas", "value": "" },
+    { "key": "kode_kelas", "value": "" },
+    { "key": "reset_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "00 - Persiapan (Login 3 Role)",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('admin_token', json.data.access_token);",
+                  "pm.collectionVariables.set('admin_id', json.data.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{admin_email}}\", \"password\": \"{{admin_password}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Pengajar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('pengajar_token', json.data.access_token);",
+                  "pm.collectionVariables.set('id_pengajar', json.data.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{pengajar_email}}\", \"password\": \"{{pengajar_password}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Murid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('murid_token', json.data.access_token);",
+                  "pm.collectionVariables.set('id_murid', json.data.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{murid_email}}\", \"password\": \"{{murid_password}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Admin User Management",
+      "item": [
+        {
+          "name": "1. GET admin/users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": "{{base_url}}/admin/users?per_page=10"
+          }
+        },
+        {
+          "name": "2. POST admin/users (buat murid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('id_user', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama_lengkap\": \"QA User Postman\", \"email\": \"qa-{{$timestamp}}@example.com\", \"password\": \"Password123\", \"password_confirmation\": \"Password123\", \"role\": \"murid\", \"nomor_induk\": \"QA-001\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/admin/users"
+          }
+        },
+        {
+          "name": "3. GET admin/users/{user}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": "{{base_url}}/admin/users/{{id_user}}"
+          }
+        },
+        {
+          "name": "4. PUT admin/users/{user}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama_lengkap\": \"QA User Postman Updated\", \"nomor_induk\": \"QA-002\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/admin/users/{{id_user}}"
+          }
+        },
+        {
+          "name": "5. PATCH admin/users/{user}/status (nonaktif)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status_akun\": \"tidak_aktif\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/admin/users/{{id_user}}/status"
+          }
+        },
+        {
+          "name": "6. PATCH admin/users/{user}/status (aktif lagi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status_akun\": \"aktif\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/admin/users/{{id_user}}/status"
+          }
+        },
+        {
+          "name": "7. DELETE admin/users/{user}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": "{{base_url}}/admin/users/{{id_user}}"
+          }
+        },
+        {
+          "name": "8. GET user yang sudah dihapus (harus 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": "{{base_url}}/admin/users/{{id_user}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Kelas oleh Pengajar",
+      "item": [
+        {
+          "name": "1. GET kelas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{pengajar_token}}" }
+            ],
+            "url": "{{base_url}}/kelas"
+          }
+        },
+        {
+          "name": "2. POST kelas (simpan id + kode)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('id_kelas', json.data.id_kelas);",
+                  "pm.collectionVariables.set('kode_kelas', json.data.kode_kelas);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{pengajar_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama_kelas\": \"Kelas Tes Postman\", \"deskripsi\": \"Kelas untuk uji coba\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/kelas"
+          }
+        },
+        {
+          "name": "3. GET kelas/{kelas}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{pengajar_token}}" }
+            ],
+            "url": "{{base_url}}/kelas/{{id_kelas}}"
+          }
+        },
+        {
+          "name": "4. PUT kelas/{kelas}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{pengajar_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama_kelas\": \"Kelas Tes Postman Updated\", \"deskripsi\": \"Deskripsi baru\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/kelas/{{id_kelas}}"
+          }
+        },
+        {
+          "name": "5. GET kelas/{kelas}/members (masih kosong)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{pengajar_token}}" }
+            ],
+            "url": "{{base_url}}/kelas/{{id_kelas}}/members"
+          }
+        },
+        {
+          "name": "6. PATCH kelas/{kelas}/regenerate-kode",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('kode_kelas', pm.response.json().data.kode_kelas);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{pengajar_token}}" }
+            ],
+            "url": "{{base_url}}/kelas/{{id_kelas}}/regenerate-kode"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Pendaftaran oleh Murid",
+      "item": [
+        {
+          "name": "1. POST pendaftaran-kelas/gabung",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{murid_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kode_kelas\": \"{{kode_kelas}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/pendaftaran-kelas/gabung"
+          }
+        },
+        {
+          "name": "2. GET pendaftaran-kelas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{murid_token}}" }
+            ],
+            "url": "{{base_url}}/pendaftaran-kelas"
+          }
+        },
+        {
+          "name": "3. GET kelas/{kelas} sebagai murid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{murid_token}}" }
+            ],
+            "url": "{{base_url}}/kelas/{{id_kelas}}"
+          }
+        },
+        {
+          "name": "4. PATCH pendaftaran-kelas/{kelas}/status-belajar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{murid_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status_belajar\": \"berlangsung\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/pendaftaran-kelas/{{id_kelas}}/status-belajar"
+          }
+        },
+        {
+          "name": "5. DELETE pendaftaran-kelas/{kelas}/keluar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{murid_token}}" }
+            ],
+            "url": "{{base_url}}/pendaftaran-kelas/{{id_kelas}}/keluar"
+          }
+        },
+        {
+          "name": "6. POST gabung lagi (untuk tes remove member)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{murid_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kode_kelas\": \"{{kode_kelas}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/pendaftaran-kelas/gabung"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Aksi Lanjutan Pengajar",
+      "item": [
+        {
+          "name": "1. GET members (harus ada 1 murid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{pengajar_token}}" }
+            ],
+            "url": "{{base_url}}/kelas/{{id_kelas}}/members"
+          }
+        },
+        {
+          "name": "2. DELETE kelas/{kelas}/members/{idMurid}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{pengajar_token}}" }
+            ],
+            "url": "{{base_url}}/kelas/{{id_kelas}}/members/{{id_murid}}"
+          }
+        },
+        {
+          "name": "3. GET members (harus kosong lagi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{pengajar_token}}" }
+            ],
+            "url": "{{base_url}}/kelas/{{id_kelas}}/members"
+          }
+        },
+        {
+          "name": "4. DELETE kelas/{kelas}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{pengajar_token}}" }
+            ],
+            "url": "{{base_url}}/kelas/{{id_kelas}}"
+          }
+        },
+        {
+          "name": "5. GET kelas yang sudah dihapus (harus 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{pengajar_token}}" }
+            ],
+            "url": "{{base_url}}/kelas/{{id_kelas}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Auth Profil & Logout",
+      "item": [
+        {
+          "name": "1. GET auth/me (pengajar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{pengajar_token}}" }
+            ],
+            "url": "{{base_url}}/auth/me"
+          }
+        },
+        {
+          "name": "2. PUT auth/profile (pengajar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{pengajar_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama_lengkap\": \"Pengajar Test Updated\", \"bidang_keahlian\": \"Rekayasa Perangkat Lunak\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/auth/profile"
+          }
+        },
+        {
+          "name": "3. POST auth/logout (murid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{murid_token}}" }
+            ],
+            "url": "{{base_url}}/auth/logout"
+          }
+        },
+        {
+          "name": "4. GET auth/me pakai token lama (harus 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 401', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{murid_token}}" }
+            ],
+            "url": "{{base_url}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Forgot / Reset Password",
+      "description": "Karena MAIL_MAILER=log, token reset ada di storage/logs/laravel.log (cari 'reset-password?token='). Isi variable reset_token lalu jalankan request reset.",
+      "item": [
+        {
+          "name": "1. POST auth/forgot-password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{murid_email}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/auth/forgot-password"
+          }
+        },
+        {
+          "name": "2. POST auth/reset-password (isi reset_token dulu)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 jika token valid, 422 jika belum diisi/salah', () => pm.expect([200, 422]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"token\": \"{{reset_token}}\", \"email\": \"{{murid_email}}\", \"password\": \"Password456\", \"password_confirmation\": \"Password456\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/auth/reset-password"
+          }
+        }
+      ]
+    }
+  ]
+}

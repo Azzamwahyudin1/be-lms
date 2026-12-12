@@ -1,0 +1,35 @@
+meta {
+  name: 02 POST kelas
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/kelas
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:json {
+  {
+      "nama_kelas": "Kelas Tes Bruno",
+      "deskripsi": "Kelas untuk uji coba"
+  }
+}
+
+script:post-response {
+  bru.setVar("id_kelas", res.body.data.id_kelas);
+  bru.setVar("kode_kelas", res.body.data.kode_kelas);
+}
+
+tests {
+  test("Status 201", function() {
+    expect(res.status).to.equal(201);
+  });
+}
