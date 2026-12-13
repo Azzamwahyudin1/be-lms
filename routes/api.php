@@ -3,11 +3,16 @@
 use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\KelasController;
+use App\Http\Controllers\Api\MateriController;
 use App\Http\Controllers\Api\PendaftaranKelasController;
+use App\Http\Controllers\Api\PengumpulanTugasController;
+use App\Http\Controllers\Api\TugasController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    // Public Auth Endpoints
+    // =========================================================
+    // PUBLIC AUTH ENDPOINTS (Fase 1)
+    // =========================================================
     Route::prefix('auth')->group(function () {
         Route::post('/register', [AuthController::class, 'register']);
         Route::post('/login', [AuthController::class, 'login']);
@@ -15,16 +20,18 @@ Route::prefix('v1')->group(function () {
         Route::post('/reset-password', [AuthController::class, 'resetPassword']);
     });
 
-    // Protected Endpoints (Wajib Token Valid & Status Akun Aktif)
+    // =========================================================
+    // PROTECTED ENDPOINTS (Wajib Token Sanctum & Status Aktif)
+    // =========================================================
     Route::middleware(['auth:sanctum', 'active'])->group(function () {
-        // Profil & Logout
+        // Profil & Logout (Fase 1)
         Route::prefix('auth')->group(function () {
             Route::get('/me', [AuthController::class, 'me']);
             Route::put('/profile', [AuthController::class, 'updateProfile']);
             Route::post('/logout', [AuthController::class, 'logout']);
         });
 
-        // Admin User Management
+        // Admin User Management (Fase 1)
         Route::middleware('role:admin')->prefix('admin')->group(function () {
             Route::get('/users', [AdminUserController::class, 'index']);
             Route::post('/users', [AdminUserController::class, 'store']);
@@ -34,10 +41,12 @@ Route::prefix('v1')->group(function () {
             Route::delete('/users/{user}', [AdminUserController::class, 'destroy']);
         });
 
-        // Fase 2: Manajemen Kelas (Semua Role Aktif untuk baca; Pengajar/Admin untuk tulis)
+        // Manajemen Kelas, Materi per Kelas, & Tugas per Kelas (Fase 2 & 3)
         Route::prefix('kelas')->group(function () {
             Route::get('/', [KelasController::class, 'index']);
             Route::get('/{kelas}', [KelasController::class, 'show']);
+            Route::get('/{kelas}/materi', [MateriController::class, 'index']);
+            Route::get('/{kelas}/tugas', [TugasController::class, 'index']);
 
             Route::middleware('role:pengajar,admin')->group(function () {
                 Route::post('/', [KelasController::class, 'store']);
@@ -46,15 +55,50 @@ Route::prefix('v1')->group(function () {
                 Route::delete('/{kelas}', [KelasController::class, 'destroy']);
                 Route::get('/{kelas}/members', [KelasController::class, 'members']);
                 Route::delete('/{kelas}/members/{idMurid}', [KelasController::class, 'removeMember']);
+
+                // Tambah Materi & Tugas di dalam Kelas (Fase 3)
+                Route::post('/{kelas}/materi', [MateriController::class, 'store']);
+                Route::post('/{kelas}/tugas', [TugasController::class, 'store']);
             });
         });
 
-        // Fase 2: Pendaftaran & Progres Kelas oleh Murid
+        // Pendaftaran & Progres Kelas oleh Murid (Fase 2)
         Route::middleware('role:murid')->prefix('pendaftaran-kelas')->group(function () {
             Route::get('/', [PendaftaranKelasController::class, 'kelasSaya']);
             Route::post('/gabung', [PendaftaranKelasController::class, 'gabung']);
             Route::patch('/{kelas}/status-belajar', [PendaftaranKelasController::class, 'updateStatusBelajar']);
             Route::delete('/{kelas}/keluar', [PendaftaranKelasController::class, 'keluar']);
         });
+
+        // Detail, Update, & Hapus Materi (Fase 3)
+        Route::prefix('materi')->group(function () {
+            Route::get('/{materi}', [MateriController::class, 'show']);
+
+            Route::middleware('role:pengajar,admin')->group(function () {
+                // Mendukung PUT/PATCH maupun POST (_method=PUT) untuk upload PDF multipart/form-data
+                Route::match(['put', 'patch', 'post'], '/{materi}', [MateriController::class, 'update']);
+                Route::delete('/{materi}', [MateriController::class, 'destroy']);
+            });
+        });
+
+        // Detail, Update, Hapus Tugas, & Pengumpulan Tugas (Fase 3)
+        Route::prefix('tugas')->group(function () {
+            Route::get('/{tugas}', [TugasController::class, 'show']);
+
+            Route::middleware('role:pengajar,admin')->group(function () {
+                Route::put('/{tugas}', [TugasController::class, 'update']);
+                Route::delete('/{tugas}', [TugasController::class, 'destroy']);
+                Route::get('/{tugas}/pengumpulan', [PengumpulanTugasController::class, 'indexByTugas']);
+            });
+
+            Route::middleware('role:murid')->group(function () {
+                Route::post('/{tugas}/kumpulkan', [PengumpulanTugasController::class, 'submit']);
+                Route::get('/{tugas}/pengumpulan-saya', [PengumpulanTugasController::class, 'mySubmission']);
+            });
+        });
+
+        // Penilaian Tugas oleh Pengajar / Admin (Fase 3)
+        Route::middleware('role:pengajar,admin')
+            ->patch('/pengumpulan-tugas/{pengumpulan}/nilai', [PengumpulanTugasController::class, 'grade']);
     });
 });

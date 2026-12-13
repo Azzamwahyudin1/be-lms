@@ -1,0 +1,39 @@
+meta {
+  name: 01 Create Materi TEKS
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/kelas/{{kelas_fase3_id}}/materi
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:json {
+  {
+      "judul_materi": "Materi Teks Fase 3",
+      "jenis_konten": "TEKS",
+      "isi_teks": "Ringkasan materi dalam bentuk teks.",
+      "nomor_urutan": 1
+  }
+}
+
+script:post-response {
+  bru.setVar("materi_teks_id", res.body.data.id_materi);
+}
+
+tests {
+  test("Status 201", function() {
+    expect(res.status).to.equal(201);
+  });
+  test("Jenis konten TEKS", function() {
+    expect(res.body.data.jenis_konten === "TEKS").to.be.true;
+  });
+}

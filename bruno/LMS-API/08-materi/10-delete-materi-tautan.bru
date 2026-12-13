@@ -1,0 +1,22 @@
+meta {
+  name: 10 Delete Materi TAUTAN
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{base_url}}/materi/{{materi_tautan_id}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

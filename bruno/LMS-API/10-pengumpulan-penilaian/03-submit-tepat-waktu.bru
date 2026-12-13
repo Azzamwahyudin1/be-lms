@@ -1,0 +1,33 @@
+meta {
+  name: 03 Submit Tepat Waktu
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/tugas/{{tugas_id}}/kumpulkan
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+body:multipart-form {
+  file: @file(C:/laragon/www/lms-backend/testing-assets/fase-3/jawaban-tugas-v1.pdf)
+}
+
+script:post-response {
+  bru.setVar("pengumpulan_id", res.body.data.id_pengumpulan);
+}
+
+tests {
+  test("Status 201", function() {
+    expect(res.status).to.equal(201);
+  });
+  test("is_terlambat false", function() {
+    expect(res.body.data.is_terlambat === false).to.be.true;
+  });
+}

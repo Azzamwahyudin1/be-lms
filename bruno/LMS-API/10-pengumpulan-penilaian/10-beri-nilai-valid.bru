@@ -1,0 +1,35 @@
+meta {
+  name: 10 Beri Nilai Valid
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{base_url}}/pengumpulan-tugas/{{pengumpulan_id}}/nilai
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:json {
+  {
+      "nilai": 85
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("Nilai 85", function() {
+    expect(res.body.data.nilai === 85).to.be.true;
+  });
+  test("Status sudah_dinilai", function() {
+    expect(res.body.data.status_penilaian === "sudah_dinilai").to.be.true;
+  });
+}

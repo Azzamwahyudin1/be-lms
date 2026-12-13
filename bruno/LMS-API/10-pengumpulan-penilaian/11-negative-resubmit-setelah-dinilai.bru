@@ -1,0 +1,26 @@
+meta {
+  name: 11 Negative Re-submit Setelah Dinilai
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{base_url}}/tugas/{{tugas_id}}/kumpulkan
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+body:multipart-form {
+  file: @file(C:/laragon/www/lms-backend/testing-assets/fase-3/jawaban-tugas-v2.pdf)
+}
+
+tests {
+  test("Status 422", function() {
+    expect(res.status).to.equal(422);
+  });
+}

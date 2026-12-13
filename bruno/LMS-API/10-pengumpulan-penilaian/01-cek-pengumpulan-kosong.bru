@@ -1,0 +1,25 @@
+meta {
+  name: 01 Cek Pengumpulan Masih Kosong
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/tugas/{{tugas_id}}/pengumpulan-saya
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("Data masih null", function() {
+    expect(res.body.data === null).to.be.true;
+  });
+}

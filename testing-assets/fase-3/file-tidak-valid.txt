@@ -1,0 +1,1 @@
+Ini file teks, bukan PDF. Dipakai untuk negative test validasi MIME.

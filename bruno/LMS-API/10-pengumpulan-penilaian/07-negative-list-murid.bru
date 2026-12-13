@@ -1,0 +1,22 @@
+meta {
+  name: 07 Negative List Pengumpulan oleh Murid
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{base_url}}/tugas/{{tugas_id}}/pengumpulan
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+tests {
+  test("Status 403", function() {
+    expect(res.status).to.equal(403);
+  });
+}

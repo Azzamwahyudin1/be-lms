@@ -1,0 +1,35 @@
+meta {
+  name: 03 Create Tugas untuk Tes Hapus
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/kelas/{{kelas_fase3_id}}/tugas
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:json {
+  {
+      "judul_tugas": "Tugas Fase 3 Akan Dihapus",
+      "instruksi": "Tugas ini akan dihapus pada langkah berikutnya.",
+      "tenggat_waktu": "2099-12-31 23:59:59"
+  }
+}
+
+script:post-response {
+  bru.setVar("tugas_hapus_id", res.body.data.id_tugas);
+}
+
+tests {
+  test("Status 201", function() {
+    expect(res.status).to.equal(201);
+  });
+}

@@ -1,0 +1,29 @@
+meta {
+  name: 09 Negative Murid Beri Nilai
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{base_url}}/pengumpulan-tugas/{{pengumpulan_id}}/nilai
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+body:json {
+  {
+      "nilai": 80
+  }
+}
+
+tests {
+  test("Status 403", function() {
+    expect(res.status).to.equal(403);
+  });
+}

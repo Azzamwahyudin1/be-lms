@@ -1,0 +1,34 @@
+meta {
+  name: 07 Update Tugas
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{base_url}}/tugas/{{tugas_id}}
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:json {
+  {
+      "judul_tugas": "Tugas Fase 3 Tepat Waktu (Updated)",
+      "instruksi": "Instruksi tugas setelah diperbarui.",
+      "nilai_maksimal": 100
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("Judul berubah", function() {
+    expect(res.body.data.judul_tugas.indexOf("Updated") !== -1).to.be.true;
+  });
+}

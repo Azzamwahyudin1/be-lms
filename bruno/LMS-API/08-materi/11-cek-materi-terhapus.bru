@@ -1,0 +1,22 @@
+meta {
+  name: 11 Cek Materi Terhapus (404)
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{base_url}}/materi/{{materi_tautan_id}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+tests {
+  test("Status 404", function() {
+    expect(res.status).to.equal(404);
+  });
+}

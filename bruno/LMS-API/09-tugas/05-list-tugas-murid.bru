@@ -1,0 +1,25 @@
+meta {
+  name: 05 List Tugas sebagai Murid
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{base_url}}/kelas/{{kelas_fase3_id}}/tugas
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("Minimal 3 tugas", function() {
+    expect(res.body.data.length >= 3).to.be.true;
+  });
+}

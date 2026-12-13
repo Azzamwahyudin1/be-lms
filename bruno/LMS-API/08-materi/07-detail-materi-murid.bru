@@ -1,0 +1,25 @@
+meta {
+  name: 07 Detail Materi sebagai Murid
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{base_url}}/materi/{{materi_teks_id}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("ID materi sesuai", function() {
+    expect(res.body.data.id_materi === bru.getVar("materi_teks_id")).to.be.true;
+  });
+}

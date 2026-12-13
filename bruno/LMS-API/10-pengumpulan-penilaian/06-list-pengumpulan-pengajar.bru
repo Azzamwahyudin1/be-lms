@@ -1,0 +1,25 @@
+meta {
+  name: 06 List Pengumpulan oleh Pengajar
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{base_url}}/tugas/{{tugas_id}}/pengumpulan
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("Total minimal 1", function() {
+    expect(res.body.meta.total >= 1).to.be.true;
+  });
+}

@@ -1,0 +1,29 @@
+meta {
+  name: 02 Negative Upload Format Salah
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/tugas/{{tugas_id}}/kumpulkan
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+body:multipart-form {
+  file: @file(C:/laragon/www/lms-backend/testing-assets/fase-3/file-tidak-valid.txt)
+}
+
+tests {
+  test("Status 422", function() {
+    expect(res.status).to.equal(422);
+  });
+  test("Ada error validasi file", function() {
+    expect(!!res.body.errors.file).to.be.true;
+  });
+}

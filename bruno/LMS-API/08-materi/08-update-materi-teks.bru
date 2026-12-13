@@ -1,0 +1,33 @@
+meta {
+  name: 08 Update Materi TEKS
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{base_url}}/materi/{{materi_teks_id}}
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:json {
+  {
+      "judul_materi": "Materi Teks Fase 3 (Updated)",
+      "isi_teks": "Isi teks setelah diperbarui."
+  }
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("Judul berubah", function() {
+    expect(res.body.data.judul_materi.indexOf("Updated") !== -1).to.be.true;
+  });
+}

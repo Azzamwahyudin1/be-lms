@@ -1,0 +1,31 @@
+meta {
+  name: 04 Negative MIME PDF (file .txt)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base_url}}/kelas/{{kelas_fase3_id}}/materi
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:multipart-form {
+  judul_materi: Materi PDF Salah MIME
+  jenis_konten: PDF
+  file: @file(C:/laragon/www/lms-backend/testing-assets/fase-3/file-tidak-valid.txt)
+}
+
+tests {
+  test("Status 422", function() {
+    expect(res.status).to.equal(422);
+  });
+  test("Ada error validasi file", function() {
+    expect(!!res.body.errors.file).to.be.true;
+  });
+}

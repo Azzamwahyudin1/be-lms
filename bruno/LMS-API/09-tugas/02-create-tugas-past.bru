@@ -1,0 +1,36 @@
+meta {
+  name: 02 Create Tugas Tenggat Masa Lalu
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/kelas/{{kelas_fase3_id}}/tugas
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:json {
+  {
+      "judul_tugas": "Tugas Fase 3 Terlambat",
+      "instruksi": "Tugas ini sengaja memiliki tenggat di masa lalu.",
+      "tenggat_waktu": "2020-01-01 00:00:00",
+      "nilai_maksimal": 100
+  }
+}
+
+script:post-response {
+  bru.setVar("tugas_terlambat_id", res.body.data.id_tugas);
+}
+
+tests {
+  test("Status 201", function() {
+    expect(res.status).to.equal(201);
+  });
+}

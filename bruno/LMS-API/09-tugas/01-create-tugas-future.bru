@@ -1,0 +1,39 @@
+meta {
+  name: 01 Create Tugas Tenggat Masa Depan
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/kelas/{{kelas_fase3_id}}/tugas
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:json {
+  {
+      "judul_tugas": "Tugas Fase 3 Tepat Waktu",
+      "instruksi": "Kumpulkan file jawaban sebelum tenggat.",
+      "tenggat_waktu": "2099-12-31 23:59:59",
+      "nilai_maksimal": 100
+  }
+}
+
+script:post-response {
+  bru.setVar("tugas_id", res.body.data.id_tugas);
+}
+
+tests {
+  test("Status 201", function() {
+    expect(res.status).to.equal(201);
+  });
+  test("Nilai maksimal 100", function() {
+    expect(res.body.data.nilai_maksimal === 100).to.be.true;
+  });
+}

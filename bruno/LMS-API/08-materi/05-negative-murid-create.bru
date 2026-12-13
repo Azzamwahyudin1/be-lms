@@ -1,0 +1,31 @@
+meta {
+  name: 05 Negative Murid Create Materi
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base_url}}/kelas/{{kelas_fase3_id}}/materi
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+body:json {
+  {
+      "judul_materi": "Materi oleh Murid",
+      "jenis_konten": "TEKS",
+      "isi_teks": "Tidak boleh."
+  }
+}
+
+tests {
+  test("Status 403", function() {
+    expect(res.status).to.equal(403);
+  });
+}

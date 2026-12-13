@@ -1,0 +1,41 @@
+meta {
+  name: 03 Create Materi PDF
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/kelas/{{kelas_fase3_id}}/materi
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:multipart-form {
+  judul_materi: Materi PDF Fase 3
+  jenis_konten: PDF
+  nomor_urutan: 3
+  file: @file(C:/laragon/www/lms-backend/testing-assets/fase-3/materi-v1.pdf)
+}
+
+script:post-response {
+  if (res.body.data && res.body.data.id_materi) {
+    bru.setVar("materi_pdf_id", res.body.data.id_materi);
+  }
+}
+
+tests {
+  test("Status 201", function() {
+    expect(res.status).to.equal(201);
+  });
+  test("Jenis konten PDF", function() {
+    expect(res.body.data.jenis_konten === "PDF").to.be.true;
+  });
+  test("file_url tersedia", function() {
+    expect(typeof res.body.data.file_url === "string" && res.body.data.file_url.length > 0).to.be.true;
+  });
+}

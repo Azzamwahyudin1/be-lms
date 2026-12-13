@@ -91,12 +91,14 @@ class TugasController extends Controller
         Gate::authorize('update', $tugas);
 
         $tugas->update($request->validated());
+
+        $tugas = $tugas->fresh();
         $tugas->loadCount('pengumpulan as jumlah_pengumpulan');
 
         return response()->json([
             'success' => true,
             'message' => 'Tugas berhasil diperbarui.',
-            'data' => $this->formatTugas($tugas->fresh(), $request->user()),
+            'data' => $this->formatTugas($tugas, $request->user()),
         ], 200);
     }
 

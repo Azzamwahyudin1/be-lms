@@ -1,0 +1,32 @@
+meta {
+  name: 08 Negative Nilai Melebihi Maksimal
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{base_url}}/pengumpulan-tugas/{{pengumpulan_id}}/nilai
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:json {
+  {
+      "nilai": 101
+  }
+}
+
+tests {
+  test("Status 422", function() {
+    expect(res.status).to.equal(422);
+  });
+  test("Ada error validasi nilai", function() {
+    expect(!!res.body.errors.nilai).to.be.true;
+  });
+}

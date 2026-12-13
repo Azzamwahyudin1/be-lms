@@ -1,0 +1,39 @@
+meta {
+  name: 02 Create Materi TAUTAN
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/kelas/{{kelas_fase3_id}}/materi
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:json {
+  {
+      "judul_materi": "Materi Tautan Fase 3",
+      "jenis_konten": "TAUTAN",
+      "tautan_file": "https://example.com/materi-fase-3",
+      "nomor_urutan": 2
+  }
+}
+
+script:post-response {
+  bru.setVar("materi_tautan_id", res.body.data.id_materi);
+}
+
+tests {
+  test("Status 201", function() {
+    expect(res.status).to.equal(201);
+  });
+  test("Jenis konten TAUTAN", function() {
+    expect(res.body.data.jenis_konten === "TAUTAN").to.be.true;
+  });
+}

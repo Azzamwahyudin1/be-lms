@@ -1,0 +1,32 @@
+meta {
+  name: 04 Murid Gabung Kelas Fase 3
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base_url}}/pendaftaran-kelas/gabung
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+body:json {
+  {
+      "kode_kelas": "{{kelas_fase3_kode}}"
+  }
+}
+
+tests {
+  test("Status 201", function() {
+    expect(res.status).to.equal(201);
+  });
+  test("Status belajar awal belum_dimulai", function() {
+    expect(res.body.data.status_belajar === "belum_dimulai").to.be.true;
+  });
+}

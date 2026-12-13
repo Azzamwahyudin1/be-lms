@@ -1,0 +1,22 @@
+meta {
+  name: 08 Soft Delete Tugas
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{base_url}}/tugas/{{tugas_hapus_id}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

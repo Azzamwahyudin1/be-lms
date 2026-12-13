@@ -1,0 +1,38 @@
+meta {
+  name: 03 Buat Kelas Khusus Fase 3
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/kelas
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{pengajar_token}}
+}
+
+body:json {
+  {
+      "nama_kelas": "Kelas Fase 3 Bruno {{$timestamp}}",
+      "deskripsi": "Kelas khusus untuk pengujian manual Fase 3."
+  }
+}
+
+script:post-response {
+  bru.setVar("kelas_fase3_id", res.body.data.id_kelas);
+  bru.setVar("kelas_fase3_kode", res.body.data.kode_kelas);
+}
+
+tests {
+  test("Status 201", function() {
+    expect(res.status).to.equal(201);
+  });
+  test("ID kelas tersimpan", function() {
+    expect(!!bru.getVar("kelas_fase3_id")).to.be.true;
+  });
+}

@@ -1,0 +1,25 @@
+meta {
+  name: 06 List Materi sebagai Murid
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{base_url}}/kelas/{{kelas_fase3_id}}/materi
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{murid_token}}
+}
+
+tests {
+  test("Status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("Berisi 3 materi", function() {
+    expect(res.body.data.length === 3).to.be.true;
+  });
+}
