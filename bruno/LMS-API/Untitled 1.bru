@@ -1,0 +1,31 @@
+meta {
+  name: Untitled 1
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://127.0.0.1:8000/api/v1/auth/register
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "nama_lengkap": "budi",
+    "email": "budipengajard@gmail.com",
+    "password": "budi1234",
+    "password_confirmation": "budi1234",
+    "role": "pengajar",
+    "bidang_keahlian": "akuntansi",
+    "nomor_induk": "123"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+}

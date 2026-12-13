@@ -2,65 +2,55 @@
 
 namespace App\Policies;
 
+use App\Models\Kelas;
 use App\Models\Tugas;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class TugasPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
+    public function viewAny(User $user, Kelas $kelas): bool
     {
-        return false;
+        return $user->can('view', $kelas);
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, Tugas $tugas): bool
     {
-        return false;
+        return $user->can('view', $tugas->kelas);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
+    public function create(User $user, Kelas $kelas): bool
     {
-        return false;
+        return $user->can('update', $kelas);
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Tugas $tugas): bool
     {
-        return false;
+        return $user->can('update', $tugas->kelas);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, Tugas $tugas): bool
     {
-        return false;
+        return $user->can('update', $tugas->kelas);
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, Tugas $tugas): bool
+    public function submit(User $user, Tugas $tugas): bool
     {
-        return false;
+        if (! $user->isMurid()) {
+            return false;
+        }
+
+        return $tugas->kelas->pendaftaran()
+            ->where('id_murid', $user->id)
+            ->exists();
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, Tugas $tugas): bool
+    public function viewSubmissions(User $user, Tugas $tugas): bool
     {
-        return false;
+        return $user->can('update', $tugas->kelas);
+    }
+
+    public function grade(User $user, Tugas $tugas): bool
+    {
+        return $user->can('update', $tugas->kelas);
     }
 }
