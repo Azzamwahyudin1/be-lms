@@ -7,6 +7,7 @@ use App\Http\Requests\Tugas\GradePengumpulanRequest;
 use App\Http\Requests\Tugas\SubmitTugasRequest;
 use App\Models\PengumpulanTugas;
 use App\Models\Tugas;
+use App\Support\ApiFormatter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -33,9 +34,16 @@ class PengumpulanTugasController extends Controller
             ], 422);
         }
 
-        $path = $request->file('file')->store("pengumpulan/tugas_{$tugas->id_tugas}", 'public');
+        $path = $existing?->tautan_file;
 
-        if ($existing && $existing->tautan_file) {
+        if ($request->hasFile('file')) {
+            $path = $request->file('file')->store("pengumpulan/tugas_{$tugas->id_tugas}", 'public');
+        } else {
+            $path = $request->validated('tautan_file');
+        }
+
+        if ($existing && $existing->tautan_file && $existing->tautan_file !== $path
+            && ! ApiFormatter::isExternalUrl($existing->tautan_file)) {
             Storage::disk('public')->delete($existing->tautan_file);
         }
 
@@ -60,7 +68,7 @@ class PengumpulanTugasController extends Controller
             'message' => $isUpdate
                 ? 'File pengumpulan tugas berhasil diperbarui.'
                 : 'Tugas berhasil dikumpulkan.',
-            'data' => $this->formatPengumpulan($pengumpulan),
+            'data' => ApiFormatter::pengumpulan($pengumpulan),
         ], $isUpdate ? 200 : 201);
     }
 
@@ -78,7 +86,7 @@ class PengumpulanTugasController extends Controller
             'message' => $pengumpulan
                 ? 'Data pengumpulan tugas Anda berhasil diambil.'
                 : 'Anda belum mengumpulkan tugas ini.',
-            'data' => $pengumpulan ? $this->formatPengumpulan($pengumpulan) : null,
+            'data' => $pengumpulan ? ApiFormatter::pengumpulan($pengumpulan) : null,
         ], 200);
     }
 
@@ -122,7 +130,7 @@ class PengumpulanTugasController extends Controller
             'success' => true,
             'message' => 'Daftar pengumpulan tugas berhasil diambil.',
             'data' => collect($paginator->items())
-                ->map(fn (PengumpulanTugas $item) => $this->formatPengumpulan($item, includeMurid: true))
+                ->map(fn (PengumpulanTugas $item) => ApiFormatter::pengumpulan($item, includeMurid: true))
                 ->values(),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
@@ -145,35 +153,7 @@ class PengumpulanTugasController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Nilai tugas berhasil disimpan.',
-            'data' => $this->formatPengumpulan($pengumpulan->fresh(['murid:id,nama_lengkap,email,nomor_induk']), includeMurid: true),
+            'data' => ApiFormatter::pengumpulan($pengumpulan->fresh(['murid:id,nama_lengkap,email,nomor_induk']), includeMurid: true),
         ], 200);
-    }
-
-    private function formatPengumpulan(PengumpulanTugas $item, bool $includeMurid = false): array
-    {
-        $data = [
-            'id_pengumpulan' => $item->id_pengumpulan,
-            'id_tugas' => $item->id_tugas,
-            'id_murid' => $item->id_murid,
-            'tautan_file' => $item->tautan_file,
-            'file_url' => $item->tautan_file ? Storage::disk('public')->url($item->tautan_file) : null,
-            'waktu_kumpul' => $item->waktu_kumpul?->toISOString(),
-            'is_terlambat' => $item->is_terlambat,
-            'nilai' => $item->nilai !== null ? (float) $item->nilai : null,
-            'status_penilaian' => $item->nilai !== null ? 'sudah_dinilai' : 'belum_dinilai',
-            'created_at' => $item->created_at?->toISOString(),
-            'updated_at' => $item->updated_at?->toISOString(),
-        ];
-
-        if ($includeMurid && $item->relationLoaded('murid') && $item->murid) {
-            $data['murid'] = [
-                'id' => $item->murid->id,
-                'nama_lengkap' => $item->murid->nama_lengkap,
-                'email' => $item->murid->email,
-                'nomor_induk' => $item->murid->nomor_induk,
-            ];
-        }
-
-        return $data;
     }
 }

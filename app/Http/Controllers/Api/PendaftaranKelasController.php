@@ -8,6 +8,7 @@ use App\Http\Requests\Kelas\GabungKelasRequest;
 use App\Http\Requests\Kelas\UpdateStatusBelajarRequest;
 use App\Models\Kelas;
 use App\Models\PendaftaranKelas;
+use App\Models\ProgresMateri;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -104,13 +105,14 @@ class PendaftaranKelasController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Daftar kelas yang diikuti berhasil diambil.',
-            'data' => collect($paginator->items())->map(function (PendaftaranKelas $item) {
+            'data' => collect($paginator->items())->map(function (PendaftaranKelas $item) use ($user) {
                 $kelas = $item->kelas;
 
                 return [
                     'id_pendaftaran' => $item->id_pendaftaran,
                     'tanggal_gabung' => $item->tanggal_gabung?->toISOString(),
                     'status_belajar' => $item->status_belajar->value,
+                    'progres' => $kelas ? $this->hitungProgres($user->id, $kelas) : null,
                     'kelas' => $kelas ? [
                         'id_kelas' => $kelas->id_kelas,
                         'kode_kelas' => $kelas->kode_kelas,
@@ -201,5 +203,20 @@ class PendaftaranKelasController extends Controller
             'message' => 'Anda berhasil keluar dari kelas.',
             'data' => null,
         ], 200);
+    }
+
+    private function hitungProgres(int $idMurid, Kelas $kelas): array
+    {
+        $materiIds = $kelas->materi()->pluck('id_materi');
+        $total = $materiIds->count();
+        $selesai = ProgresMateri::where('id_murid', $idMurid)
+            ->whereIn('id_materi', $materiIds)
+            ->count();
+
+        return [
+            'total_materi' => $total,
+            'materi_selesai' => $selesai,
+            'persentase' => $total > 0 ? (int) round($selesai / $total * 100) : 0,
+        ];
     }
 }

@@ -7,7 +7,9 @@ use App\Http\Requests\Kelas\StoreKelasRequest;
 use App\Http\Requests\Kelas\UpdateKelasRequest;
 use App\Models\Kelas;
 use App\Models\PendaftaranKelas;
+use App\Models\ProgresMateri;
 use App\Models\User;
+use App\Support\ApiFormatter;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -66,6 +68,50 @@ class KelasController extends Controller
         ], 200);
     }
 
+    /**
+     * Katalog kelas untuk murid: seluruh kelas aktif + penanda sudah terdaftar.
+     */
+    public function katalog(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $perPage = min(max((int) $request->query('per_page', 15), 1), 100);
+
+        $query = Kelas::query()
+            ->with('pengajar:id,nama_lengkap,email,bidang_keahlian')
+            ->withCount([
+                'pendaftaran as jumlah_murid',
+                'materi as jumlah_materi',
+                'tugas as jumlah_tugas',
+            ])
+            ->withExists(['pendaftaran as sudah_terdaftar' => fn ($q) => $q->where('id_murid', $user->id)])
+            ->orderByDesc('created_at');
+
+        if ($request->filled('search')) {
+            $search = trim((string) $request->query('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_kelas', 'ilike', "%{$search}%")
+                    ->orWhere('kode_kelas', 'ilike', "%{$search}%")
+                    ->orWhereHas('pengajar', fn ($p) => $p->where('nama_lengkap', 'ilike', "%{$search}%"));
+            });
+        }
+
+        $paginator = $query->paginate($perPage);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Katalog kelas berhasil diambil.',
+            'data' => collect($paginator->items())
+                ->map(fn (Kelas $kelas) => $this->formatKatalogKelas($kelas))
+                ->values(),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+            ],
+        ], 200);
+    }
+
     public function store(StoreKelasRequest $request): JsonResponse
     {
         Gate::authorize('create', Kelas::class);
@@ -107,7 +153,13 @@ class KelasController extends Controller
         $kelas->load([
             'pengajar:id,nama_lengkap,email,bidang_keahlian',
             'materi',
-            'tugas',
+            'tugas' => function ($q) use ($user) {
+                $q->withCount('pengumpulan as jumlah_pengumpulan');
+
+                if ($user->isMurid()) {
+                    $q->with(['pengumpulan' => fn ($sub) => $sub->where('id_murid', $user->id)]);
+                }
+            },
         ])->loadCount([
             'pendaftaran as jumlah_murid',
             'materi as jumlah_materi',
@@ -118,10 +170,26 @@ class KelasController extends Controller
             $kelas->load(['pendaftaran' => fn ($q) => $q->where('id_murid', $user->id)]);
         }
 
+        $data = $this->formatKelas($kelas, $user, includeDetails: true);
+
+        if ($user->isMurid() && isset($data['materi'])) {
+            $selesaiIds = ProgresMateri::where('id_murid', $user->id)
+                ->whereIn('id_materi', $kelas->materi->pluck('id_materi'))
+                ->pluck('id_materi')
+                ->all();
+
+            $data['materi'] = collect($data['materi'])
+                ->map(fn (array $materi) => [
+                    ...$materi,
+                    'selesai' => in_array($materi['id_materi'], $selesaiIds, true),
+                ])
+                ->values();
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Detail kelas berhasil diambil.',
-            'data' => $this->formatKelas($kelas, $user, includeDetails: true),
+            'data' => $data,
         ], 200);
     }
 
@@ -305,10 +373,36 @@ class KelasController extends Controller
         }
 
         if ($includeDetails) {
-            $data['materi'] = $kelas->materi;
-            $data['tugas'] = $kelas->tugas;
+            $data['materi'] = $kelas->materi
+                ->map(fn ($materi) => ApiFormatter::materi($materi))
+                ->values();
+            $data['tugas'] = $kelas->tugas
+                ->map(fn ($tugas) => ApiFormatter::tugas($tugas, $user))
+                ->values();
         }
 
         return $data;
+    }
+
+    private function formatKatalogKelas(Kelas $kelas): array
+    {
+        return [
+            'id_kelas' => $kelas->id_kelas,
+            'kode_kelas' => $kelas->kode_kelas,
+            'nama_kelas' => $kelas->nama_kelas,
+            'deskripsi' => $kelas->deskripsi,
+            'pengajar' => $kelas->pengajar ? [
+                'id' => $kelas->pengajar->id,
+                'nama_lengkap' => $kelas->pengajar->nama_lengkap,
+                'email' => $kelas->pengajar->email,
+                'bidang_keahlian' => $kelas->pengajar->bidang_keahlian,
+            ] : null,
+            'jumlah_murid' => $kelas->jumlah_murid ?? 0,
+            'jumlah_materi' => $kelas->jumlah_materi ?? 0,
+            'jumlah_tugas' => $kelas->jumlah_tugas ?? 0,
+            'sudah_terdaftar' => (bool) $kelas->sudah_terdaftar,
+            'created_at' => $kelas->created_at?->toISOString(),
+            'updated_at' => $kelas->updated_at?->toISOString(),
+        ];
     }
 }

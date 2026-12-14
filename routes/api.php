@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\KelasController;
 use App\Http\Controllers\Api\MateriController;
 use App\Http\Controllers\Api\PendaftaranKelasController;
@@ -31,6 +32,12 @@ Route::prefix('v1')->group(function () {
             Route::post('/logout', [AuthController::class, 'logout']);
         });
 
+        // Ringkasan dashboard (Fase 4 - integrasi frontend)
+        Route::prefix('dashboard')->group(function () {
+            Route::get('/murid', [DashboardController::class, 'murid'])->middleware('role:murid');
+            Route::get('/pengajar', [DashboardController::class, 'pengajar'])->middleware('role:pengajar,admin');
+        });
+
         // Admin User Management (Fase 1)
         Route::middleware('role:admin')->prefix('admin')->group(function () {
             Route::get('/users', [AdminUserController::class, 'index']);
@@ -40,6 +47,9 @@ Route::prefix('v1')->group(function () {
             Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus']);
             Route::delete('/users/{user}', [AdminUserController::class, 'destroy']);
         });
+
+        // Katalog kelas untuk murid (Fase 4 - integrasi frontend)
+        Route::get('/kelas-katalog', [KelasController::class, 'katalog'])->middleware('role:murid');
 
         // Manajemen Kelas, Materi per Kelas, & Tugas per Kelas (Fase 2 & 3)
         Route::prefix('kelas')->group(function () {
@@ -78,6 +88,11 @@ Route::prefix('v1')->group(function () {
                 // Mendukung PUT/PATCH maupun POST (_method=PUT) untuk upload PDF multipart/form-data
                 Route::match(['put', 'patch', 'post'], '/{materi}', [MateriController::class, 'update']);
                 Route::delete('/{materi}', [MateriController::class, 'destroy']);
+            });
+
+            // Tandai selesai materi oleh murid (Fase 4 - progres belajar)
+            Route::middleware('role:murid')->group(function () {
+                Route::patch('/{materi}/selesai', [MateriController::class, 'setSelesai']);
             });
         });
 
